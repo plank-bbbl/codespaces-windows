@@ -1,0 +1,55 @@
+name: Build SystemInfo
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "systeminfo/**"
+      - ".github/workflows/build.yml"
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Runner info
+        shell: pwsh
+        run: |
+          Write-Host "=== Runner ==="
+          Get-CimInstance Win32_OperatingSystem | Format-List Caption, Version, BuildNumber, OSArchitecture
+          Get-CimInstance Win32_Processor | Format-List Name, NumberOfCores, NumberOfLogicalProcessors, MaxClockSpeed
+          $cs = Get-CimInstance Win32_ComputerSystem
+          Write-Host ("RAM: {0:N2} GB" -f ($cs.TotalPhysicalMemory / 1GB))
+          Get-PSDrive C | Format-List Used, Free
+          Write-Host "User: $env:USERNAME"
+          Write-Host "Time: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
+
+      - name: Build SystemInfo.exe
+        shell: pwsh
+        run: |
+          g++ --version
+          g++ -O2 -static -o SystemInfo.exe systeminfo/main.cpp
+          Get-Item SystemInfo.exe | Format-List Name, Length
+
+      - name: Run SystemInfo.exe
+        shell: pwsh
+        run: .\SystemInfo.exe
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SystemInfo
+          path: SystemInfo.exe
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: SystemInfo.exe
+          generate_release_notes: true
