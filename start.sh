@@ -53,11 +53,11 @@ fi
 echo " Ctrl+C 停机（相当于断电，装完后建议在 Windows 里 shutdown /s /t 0）"
 echo "============================================================"
 
-BOOT_ORDER="c"
-[ "$FIRST_INSTALL" = 1 ] && BOOT_ORDER="d"
+BOOT_ORDER="dc"
 
 exec qemu-system-x86_64 \
-  -machine "q35,accel=$ACCEL" \
+  -machine "q35" \
+  -accel "$ACCEL" \
   -cpu "$CPU" \
   -smp "$CPUS" \
   -m "$MEM" \
