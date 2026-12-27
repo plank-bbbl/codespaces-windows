@@ -1,0 +1,5 @@
+*.iso
+*.qcow2
+*.sha256
+.tmp-unattend/
+.installed

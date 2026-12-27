@@ -1,0 +1,1 @@
+{"customizations":{"vscode":{"extensions":[]}},"features":{},"forwardPorts":[6080],"hostRequirements":{"cpus":2,"memory":"8gb","storage":"32gb"},"image":"mcr.microsoft.com/devcontainers/base:debian","name":"Codespaces Windows (Server Core)","portsAttributes":{"6080":{"label":"Windows noVNC","onAutoForward":"openBrowser"}},"postCreateCommand":"bash .devcontainer/post-create.sh"}
